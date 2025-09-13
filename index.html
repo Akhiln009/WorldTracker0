@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced World Population Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            font-family: 'Inter', sans-serif;
+            color: #d1d5db;
+        }
+
+        .container-card {
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(75, 85, 99, 0.5);
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="container-card p-6 sm:p-10 rounded-3xl shadow-2xl max-w-5xl w-full text-center space-y-8">
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-wide leading-tight">
+            Advanced World Population Tracker
+        </h1>
+        <p class="text-base sm:text-lg text-gray-400">
+            Real-time simulation with detailed demographic analysis.
+        </p>
+
+        <div class="bg-gray-700 bg-opacity-50 p-6 rounded-2xl shadow-inner border border-gray-600">
+            <p class="text-xl text-gray-400 font-bold mb-2">Current World Population</p>
+            <div id="population-display" class="text-5xl sm:text-7xl font-extrabold text-white">
+                Loading...
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-white text-center">
+            <div class="bg-blue-600 bg-opacity-70 p-6 rounded-2xl shadow-lg transform hover:scale-105 transition-transform duration-300 ease-in-out">
+                <p class="text-lg sm:text-2xl font-bold">Births this Year</p>
+                <div id="births-year" class="text-2xl sm:text-4xl font-extrabold mt-2">...</div>
+            </div>
+            
+            <div class="bg-red-600 bg-opacity-70 p-6 rounded-2xl shadow-lg transform hover:scale-105 transition-transform duration-300 ease-in-out">
+                <p class="text-lg sm:text-2xl font-bold">Deaths this Year</p>
+                <div id="deaths-year" class="text-2xl sm:text-4xl font-extrabold mt-2">...</div>
+            </div>
+
+            <div class="bg-green-600 bg-opacity-70 p-6 rounded-2xl shadow-lg transform hover:scale-105 transition-transform duration-300 ease-in-out">
+                <p class="text-lg sm:text-2xl font-bold">Net Growth this Year</p>
+                <div id="growth-year" class="text-2xl sm:text-4xl font-extrabold mt-2">...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Use an immediately invoked function expression to keep variables out of the global scope
+        (function() {
+            // Get HTML elements
+            const populationDisplay = document.getElementById('population-display');
+            const birthsYearDisplay = document.getElementById('births-year');
+            const deathsYearDisplay = document.getElementById('deaths-year');
+            const growthYearDisplay = document.getElementById('growth-year');
+            // const growthChartCanvas = document.getElementById('growthChart'); // Removed chart element
+
+            // Initial data from the provided search results (Worldometers)
+            let currentPopulation = 8245416821;
+            let birthsThisYear = 92609383;
+            let deathsThisYear = 43637976;
+
+            // Daily rates to derive per-second growth
+            const daysPassedThisYear = (Date.now() - new Date(new Date().getFullYear(), 0, 1)) / (1000 * 60 * 60 * 24);
+            const dailyBirths = birthsThisYear / daysPassedThisYear;
+            const dailyDeaths = deathsThisYear / daysPassedThisYear;
+            // const dailyGrowth = dailyBirths - dailyDeaths; // No longer needed for chart
+
+            // Convert to a per-millisecond rate for smooth animation
+            const birthsPerMs = dailyBirths / (24 * 60 * 60 * 1000);
+            const deathsPerMs = dailyDeaths / (24 * 60 * 60 * 1000);
+            // const growthPerMs = dailyGrowth / (24 * 60 * 60 * 1000); // No longer needed for chart
+
+            // Chart data and configuration - REMOVED
+            // const chartData = { ... };
+            // const chartConfig = { ... };
+            // const growthChart = new Chart(growthChartCanvas, chartConfig);
+
+            // Function to format numbers with commas
+            const formatNumber = (number) => {
+                return Math.floor(number).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            };
+
+            // Main update loop
+            const update = () => {
+                const now = performance.now();
+                const timeElapsed = now - (update.lastTime || now);
+                update.lastTime = now;
+
+                const birthsIncrement = timeElapsed * birthsPerMs;
+                const deathsIncrement = timeElapsed * deathsPerMs;
+
+                currentPopulation += birthsIncrement - deathsIncrement;
+                birthsThisYear += birthsIncrement;
+                deathsThisYear += deathsIncrement;
+                
+                // Update the display elements
+                populationDisplay.textContent = formatNumber(currentPopulation);
+                birthsYearDisplay.textContent = formatNumber(birthsThisYear);
+                deathsYearDisplay.textContent = formatNumber(deathsThisYear);
+                growthYearDisplay.textContent = formatNumber(birthsThisYear - deathsThisYear);
+
+                requestAnimationFrame(update);
+            };
+
+            // Start the animation loop
+            update();
+        })();
+    </script>
+</body>
+</html>
